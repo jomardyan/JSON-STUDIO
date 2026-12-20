@@ -100,6 +100,8 @@ export function listFormatAdapters(): FormatAdapter[] {
 }
 export function detectFormatFromFilename(filename: string): string | null {
   const normalized = filename.toLowerCase();
+  // .txt is the export suffix for query strings, not a reliable input type.
+  if (normalized.endsWith('.txt')) return null;
   return listFormatAdapters()
     .flatMap((adapter) => adapter.extensions.map((extension) => ({ adapter, extension })))
     .sort((left, right) => right.extension.length - left.extension.length)

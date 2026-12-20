@@ -1,5 +1,7 @@
-const CACHE_NAME = 'json-studio-v2.7.0-lolisoft';
+const CACHE_NAME = 'json-studio-v2.7.0-lolisoft-__BUILD_ID__';
+const BUILD_ASSETS = [/* build assets */];
 const STATIC_ASSETS = [
+  ...BUILD_ASSETS.map((file) => '/' + file),
   '/',
   '/index.html',
   '/manifest.json',
@@ -26,14 +28,14 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames
-          .filter((name) => name !== CACHE_NAME)
+          .filter((name) => name.startsWith('json-studio-') && name !== CACHE_NAME)
           .map((name) => caches.delete(name))
       );
     }).then(() => self.clients.claim())
   );
 });
 
-// Fetch Event: Stale-While-Revalidate for JS/CSS/Fonts, Cache-First for static shell
+// Only the app shell and build artifacts belong in the offline cache.
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
@@ -43,17 +45,11 @@ self.addEventListener('fetch', (event) => {
   // Handle SPA navigation requests
   if (event.request.mode === 'navigate') {
     event.respondWith(
+      // Never pair a newer document with an older cache of hashed bundles.
       fetch(event.request)
-        .then(async (networkResponse) => {
-          if (networkResponse.ok) {
-            const responseToCache = networkResponse.clone();
-            const cache = await caches.open(CACHE_NAME);
-            await cache.put('/index.html', responseToCache);
-          }
-          return networkResponse;
-        })
         .catch(async () => {
-          const cached = await caches.match('/index.html') || await caches.match('/');
+          const cache = await caches.open(CACHE_NAME);
+          const cached = await cache.match('/index.html') || await cache.match('/');
           return cached || new Response('JSON Studio is unavailable offline until it has been opened once.', {
             status: 503,
             headers: { 'Content-Type': 'text/plain; charset=utf-8' },
@@ -63,41 +59,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Handle static assets & scripts
-  event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      if (cachedResponse) {
-        // Fetch background update for cache freshness
-        void fetch(event.request).then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            return caches.open(CACHE_NAME).then((cache) => cache.put(event.request, networkResponse));
-          }
-        }).catch(() => {});
+  if (!STATIC_ASSETS.includes(url.pathname)) return;
 
-        return cachedResponse;
-      }
-
-      return fetch(event.request).then(async (networkResponse) => {
-        if (!networkResponse || networkResponse.status !== 200 || networkResponse.type !== 'basic') {
-          return networkResponse;
-        }
-
-        const responseToCache = networkResponse.clone();
-        const cache = await caches.open(CACHE_NAME);
-        await cache.put(event.request, responseToCache);
-
-        return networkResponse;
-      }).catch(async () => {
-        // Fallback for HTML/Text requests if offline
-        if (event.request.headers.get('accept')?.includes('text/html')) {
-          const cached = await caches.match('/index.html');
-          if (cached) return cached;
-        }
-        return new Response('Resource unavailable offline', {
-          status: 503,
-          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-        });
-      });
-    })
-  );
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(url.pathname);
+    if (cached) return cached;
+    return fetch(event.request);
+  })());
 });

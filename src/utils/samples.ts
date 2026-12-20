@@ -1,8 +1,10 @@
+import type { DataFormat } from '../types';
+
 export interface SampleItem {
   id: string;
   name: string;
   description: string;
-  format: string;
+  format: DataFormat | 'text';
   content: string;
   category?: 'Core JSON' | 'Conversions' | 'Dev Tools' | 'AI & Analytics';
 }

@@ -222,6 +222,7 @@ export default function App() {
   const [isPatchModalOpen, setIsPatchModalOpen] = React.useState<boolean>(false);
 
   // OpenAPI / cURL / GraphQL Spec Generator state
+  const [toolSample, setToolSample] = React.useState<SampleItem | null>(null);
   const [isApiSpecOpen, setIsApiSpecOpen] = React.useState<boolean>(false);
 
   // JWT Inspector & Decoder Modal state
@@ -328,7 +329,9 @@ export default function App() {
         xmlOptions: preferences.xmlOptions,
         sqlOptions: preferences.sqlOptions,
       });
-      const result = conversion.outputText;
+      // An unsuccessful conversion returns its input for diagnostics. Never
+      // expose those bytes as a downloadable file in the requested format.
+      const result = conversion.valid ? conversion.outputText : '';
       const convErr = conversion.errors[0]?.message;
       const parsed = conversion.parsedObj;
       const lang = getOutputLanguage(toFmt);
@@ -1167,6 +1170,10 @@ export default function App() {
         const filenameFormat = detectFormatFromFilename(file.name);
         const fmt = (filenameFormat || detectFormat(content)) as DataFormat;
 
+        if (getFormatAdapter(fmt)?.readSupport === 'none') {
+          showToast('This file format is export-only. Choose a readable data file.');
+          return;
+        }
         setInputText(content);
         setInputFormat(fmt);
         validateInputByFormat(content, fmt);
@@ -1199,81 +1206,32 @@ export default function App() {
 
   // Load sample dataset
   const handleSelectSample = (sample: SampleItem) => {
-    setInputText(sample.content);
-    setInputFormat(sample.format);
-    validateInputByFormat(sample.content, sample.format);
-
-    // Auto-transform sample dataset to output
-    let resultText = '';
-    let parsedObj: any = null;
-    let validState = true;
-    let errDetail: ValidationError | null = null;
-
-    if (sample.format === 'toml') {
-      const { result, error: tomlErr } = tomlToJson(sample.content, preferences.indent);
-      resultText = result;
-      if (tomlErr) {
-        validState = false;
-        errDetail = { message: `TOML Parse Error: ${tomlErr}` };
-      } else {
-        const val = validateJson(resultText);
-        validState = val.valid;
-        errDetail = val.error;
-        parsedObj = val.parsed;
-      }
-      setActiveActionTitle('TOML ➔ JSON');
-    } else if (sample.format === 'properties') {
-      const { result, error: propErr } = propertiesToJson(sample.content, preferences.indent);
-      resultText = result;
-      if (propErr) {
-        validState = false;
-        errDetail = { message: `Properties Parse Error: ${propErr}` };
-      } else {
-        const val = validateJson(resultText);
-        validState = val.valid;
-        errDetail = val.error;
-        parsedObj = val.parsed;
-      }
-      setActiveActionTitle('Properties ➔ JSON');
-    } else if (sample.format === 'urlencoded') {
-      const { result } = urlEncodedToJson(sample.content, preferences.indent);
-      resultText = result;
-      const val = validateJson(resultText);
-      validState = val.valid;
-      errDetail = val.error;
-      parsedObj = val.parsed;
-      setActiveActionTitle('URL Query ➔ JSON');
-    } else if (sample.format === 'csv') {
-      parsedObj = csvToJson(sample.content, preferences.csvOptions);
-      const indentSpace = preferences.indent === 'tab' ? '\t' : Number(preferences.indent) || 2;
-      resultText = JSON.stringify(parsedObj, null, indentSpace);
-      setActiveActionTitle('CSV ➔ JSON');
-    } else if (sample.format === 'xml') {
-      parsedObj = xmlToJson(sample.content);
-      const indentSpace = preferences.indent === 'tab' ? '\t' : Number(preferences.indent) || 2;
-      resultText = JSON.stringify(parsedObj, null, indentSpace);
-      setActiveActionTitle('XML ➔ JSON');
-    } else {
-      const { result } = formatJson(sample.content, preferences.indent);
-      resultText = result;
-      const val = validateJson(resultText);
-      validState = val.valid;
-      errDetail = val.error;
-      parsedObj = val.parsed;
-      setActiveActionTitle('Formatted JSON');
+    // Tool examples are not editor formats. Keep the current document intact.
+    if (sample.format === 'text') {
+      setToolSample(sample);
+      if (sample.id === 'sample-curl') setIsApiSpecOpen(true);
+      if (sample.id === 'sample-jwt') setIsJwtModalOpen(true);
+      return;
     }
 
-    setOutputText(resultText);
+    const result = convertFormat(sample.content, sample.format, 'json', preferences.indent, {
+      csvOptions: preferences.csvOptions,
+      xmlOptions: preferences.xmlOptions,
+      sqlOptions: preferences.sqlOptions,
+    });
+    setInputText(sample.content);
+    setInputFormat(sample.format);
+    setOutputText(result.valid ? result.outputText : '');
     setOutputLanguage('json');
     setOutputFormat('json');
     setOutputViewMode('code');
-    setParsedData(parsedObj);
-    setIsValid(validState);
-    setError(errDetail);
+    setParsedData(result.valid ? result.parsedObj : null);
+    setIsValid(result.valid);
+    setError(result.errors[0] ?? null);
+    setActiveActionTitle(sample.format === 'json' ? 'Formatted JSON' : `${sample.format.toUpperCase()} ➔ JSON`);
     setLastProcessedInput(sample.content);
     setLastProcessedFormat(sample.format);
-    setOutputHasData(validState);
-
+    setOutputHasData(result.valid);
     showToast(`Loaded sample: ${sample.name}`);
   };
 
@@ -2086,7 +2044,7 @@ export default function App() {
                   <input
                     type="file"
                     aria-label="Upload data file"
-                    accept={READABLE_FORMATS.flatMap(format => format.extensions).concat('.txt').join(',')}
+                    accept={READABLE_FORMATS.flatMap(format => format.extensions).join(',')}
                     onChange={(e) => {
                       if (e.target.files && e.target.files[0]) {
                         handleFileUpload(e.target.files[0]);
@@ -2728,7 +2686,8 @@ export default function App() {
       {/* API & Specification Generators Modal (OpenAPI, cURL, GraphQL) */}
       <ApiSpecModal
         isOpen={isApiSpecOpen}
-        onClose={() => setIsApiSpecOpen(false)}
+        onClose={() => { setIsApiSpecOpen(false); setToolSample(null); }}
+        curlExample={toolSample?.id === 'sample-curl' ? toolSample.content : undefined}
         inputText={inputText}
         onApplyJsonToEditor={(extractedJson) => {
           loadJsonIntoEditor(extractedJson, 'Extracted JSON payload to main editor');
@@ -2739,8 +2698,8 @@ export default function App() {
       {/* JWT Inspector & Decoder Modal */}
       <JwtDecoderModal
         isOpen={isJwtModalOpen}
-        onClose={() => setIsJwtModalOpen(false)}
-        inputText={inputText}
+        onClose={() => { setIsJwtModalOpen(false); setToolSample(null); }}
+        inputText={toolSample?.id === 'sample-jwt' ? toolSample.content : inputText}
         onApplyPayloadToEditor={(payloadJson) => {
           loadJsonIntoEditor(payloadJson, 'Loaded JWT payload into main editor');
         }}
@@ -2783,6 +2742,7 @@ export default function App() {
           setError(parsed?.valid ? null : { message: parsed?.error || `Invalid ${format} output` });
           setActiveActionTitle(`Batch ${getFormatAdapter(restoredFormat)?.name || restoredFormat}`);
           setLastProcessedInput(convertedContent);
+          setIsBatchModalOpen(false);
           showToast('Loaded batch output into main editor');
         }}
         language={currentLanguage}

@@ -15,8 +15,11 @@ import JSZip from 'jszip';
 import {
   detectFormatFromFilename,
   getFileExtensionForFormat,
+  getFormatAdapter,
   listFormatAdapters,
 } from '../adapters/formatRegistry';
+import { detectFormat } from '../utils/jsonUtils';
+import { addBatchOutputs } from '../utils/batchArchive';
 import { runWorkerTask } from '../utils/workerManager';
 
 interface BatchFileItem {
@@ -27,7 +30,8 @@ interface BatchFileItem {
   sourceFormat: string;
   convertedContent?: string;
   convertedFilename?: string;
-  status: 'pending' | 'processing' | 'converted' | 'error' | 'cancelled';
+  convertedFormat?: string;
+  status: 'pending' | 'processing' | 'converted' | 'error' | 'unreadable' | 'cancelled';
   errorMessage?: string;
   warnings?: string[];
 }
@@ -44,7 +48,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
 const WRITABLE_FORMATS = listFormatAdapters().filter((adapter) => adapter.writeSupport !== 'none');
 const ACCEPTED_EXTENSIONS = Array.from(
-  new Set(listFormatAdapters().flatMap((adapter) => adapter.extensions))
+  new Set(listFormatAdapters().filter((adapter) => adapter.readSupport !== 'none').flatMap((adapter) => adapter.extensions))
 ).join(',');
 
 function replaceExtension(filename: string, extension: string): string {
@@ -70,21 +74,21 @@ export const BatchProcessingModal: React.FC<BatchProcessingModalProps> = ({
   if (!isOpen) return null;
 
   const addFiles = async (uploadedFiles: FileList | null) => {
-    if (!uploadedFiles) return;
+    if (!uploadedFiles || isProcessing) return;
 
     const remainingSlots = Math.max(0, MAX_FILES - files.length);
     const selectedFiles = Array.from(uploadedFiles).slice(0, remainingSlots);
     const newItems = await Promise.all(
       selectedFiles.map(async (file): Promise<BatchFileItem> => {
-        const sourceFormat = detectFormatFromFilename(file.name) || 'json';
+        const sourceFormat = detectFormatFromFilename(file.name);
         if (file.size > MAX_FILE_SIZE) {
           return {
             id: crypto.randomUUID(),
             filename: file.name,
             originalSize: file.size,
             originalContent: '',
-            sourceFormat,
-            status: 'error',
+            sourceFormat: sourceFormat ?? 'unknown',
+            status: 'unreadable',
             errorMessage: 'File exceeds the 10 MB limit',
           };
         }
@@ -96,7 +100,7 @@ export const BatchProcessingModal: React.FC<BatchProcessingModalProps> = ({
             filename: file.name,
             originalSize: file.size,
             originalContent,
-            sourceFormat,
+            sourceFormat: sourceFormat ?? detectFormat(originalContent),
             status: 'pending',
           };
         } catch (error: unknown) {
@@ -105,19 +109,19 @@ export const BatchProcessingModal: React.FC<BatchProcessingModalProps> = ({
             filename: file.name,
             originalSize: file.size,
             originalContent: '',
-            sourceFormat,
-            status: 'error',
+            sourceFormat: sourceFormat ?? 'unknown',
+            status: 'unreadable',
             errorMessage: error instanceof Error ? error.message : 'Failed to read file',
           };
         }
       })
     );
 
-    setFiles((current) => [...current, ...newItems]);
+    setFiles((current) => [...current, ...newItems].slice(0, MAX_FILES));
   };
 
   const processBatch = async () => {
-    const candidates = files.filter((file) => file.status !== 'error');
+    const candidates = files.filter((file) => file.status !== 'unreadable');
     if (!candidates.length) return;
 
     const controller = new AbortController();
@@ -126,14 +130,14 @@ export const BatchProcessingModal: React.FC<BatchProcessingModalProps> = ({
     setCompletedCount(0);
     setFiles((current) =>
       current.map((file) =>
-        file.status === 'error' ? file : { ...file, status: 'processing', errorMessage: undefined }
+        file.status === 'unreadable' ? file : { ...file, status: 'processing', errorMessage: undefined }
       )
     );
 
     let completed = 0;
     const results = await Promise.all(
       files.map(async (file): Promise<BatchFileItem> => {
-        if (file.status === 'error') return file;
+        if (file.status === 'unreadable') return file;
 
         const response = await runWorkerTask(
           selectedAction === 'convert'
@@ -169,12 +173,13 @@ export const BatchProcessingModal: React.FC<BatchProcessingModalProps> = ({
 
         const extension =
           selectedAction === 'format' || selectedAction === 'minify'
-            ? getFileExtensionForFormat(file.sourceFormat)
+            ? getFileExtensionForFormat('json')
             : getFileExtensionForFormat(targetFormat);
 
         return {
           ...file,
-          convertedContent: response.result || '',
+          convertedContent: response.result ?? '',
+          convertedFormat: selectedAction === 'convert' ? targetFormat : 'json',
           convertedFilename: replaceExtension(file.filename, extension),
           status: 'converted',
           warnings: response.warnings?.map((warning) => warning.message),
@@ -193,11 +198,7 @@ export const BatchProcessingModal: React.FC<BatchProcessingModalProps> = ({
 
   const downloadAllZip = async () => {
     const zip = new JSZip();
-    files.forEach((file) => {
-      if (file.status === 'converted' && file.convertedContent && file.convertedFilename) {
-        zip.file(file.convertedFilename, file.convertedContent);
-      }
-    });
+    addBatchOutputs(zip, files);
 
     const content = await zip.generateAsync({ type: 'blob' });
     const url = URL.createObjectURL(content);
@@ -211,7 +212,7 @@ export const BatchProcessingModal: React.FC<BatchProcessingModalProps> = ({
   };
 
   const completedFiles = files.filter((file) => file.status === 'converted');
-  const processableCount = files.filter((file) => file.status !== 'error').length;
+  const processableCount = files.filter((file) => file.status !== 'unreadable').length;
   const progress = processableCount ? Math.round((completedCount / processableCount) * 100) : 0;
 
   return (
@@ -280,11 +281,11 @@ export const BatchProcessingModal: React.FC<BatchProcessingModalProps> = ({
             {!isProcessing ? (
               <button
                 onClick={processBatch}
-                disabled={!files.some((file) => file.status !== 'error')}
+                disabled={!files.some((file) => file.status !== 'unreadable')}
                 className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-600 text-white font-semibold rounded-lg hover:bg-emerald-500 disabled:opacity-50"
               >
                 <Play className="w-3.5 h-3.5" />
-                Process {files.length || ''} files
+                Process {processableCount || ''} files
               </button>
             ) : (
               <button
@@ -361,7 +362,10 @@ export const BatchProcessingModal: React.FC<BatchProcessingModalProps> = ({
               accept={ACCEPTED_EXTENSIONS}
               className="hidden"
               disabled={isProcessing || files.length >= MAX_FILES}
-              onChange={(event) => void addFiles(event.target.files)}
+              onChange={(event) => {
+                void addFiles(event.target.files);
+                event.target.value = '';
+              }}
             />
           </label>
 
@@ -378,7 +382,7 @@ export const BatchProcessingModal: React.FC<BatchProcessingModalProps> = ({
                     {file.sourceFormat}
                   </span>
                   {file.status === 'converted' && <Check className="w-3.5 h-3.5 text-emerald-500" />}
-                  {(file.status === 'error' || file.status === 'cancelled') && (
+                  {(file.status === 'unreadable' || file.status === 'error' || file.status === 'cancelled') && (
                     <AlertTriangle className="w-3.5 h-3.5 text-rose-500" />
                   )}
                 </div>
@@ -393,14 +397,14 @@ export const BatchProcessingModal: React.FC<BatchProcessingModalProps> = ({
                 ))}
               </div>
 
-              {file.convertedContent && (
+              {file.status === 'converted' && file.convertedContent && file.convertedFormat &&
+                getFormatAdapter(file.convertedFormat)?.readSupport !== 'none' && (
                 <button
-                  onClick={() =>
-                    onApplySingleToEditor(
-                      file.convertedContent || '',
-                      selectedAction === 'convert' ? targetFormat : file.sourceFormat
-                    )
-                  }
+                  onClick={() => {
+                    if (file.convertedContent && file.convertedFormat) {
+                      onApplySingleToEditor(file.convertedContent, file.convertedFormat);
+                    }
+                  }}
                   className="px-2.5 py-1 rounded bg-indigo-600 text-white font-semibold"
                 >
                   Open

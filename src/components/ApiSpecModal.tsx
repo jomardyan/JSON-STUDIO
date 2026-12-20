@@ -11,6 +11,7 @@ interface ApiSpecModalProps {
   isOpen: boolean;
   onClose: () => void;
   inputText: string;
+  curlExample?: string;
   onApplyJsonToEditor?: (jsonText: string) => void;
   language?: SupportedLanguage;
 }
@@ -19,6 +20,7 @@ export const ApiSpecModal: React.FC<ApiSpecModalProps> = ({
   isOpen,
   onClose,
   inputText,
+  curlExample,
   onApplyJsonToEditor,
   language = 'en',
 }) => {
@@ -45,6 +47,13 @@ export const ApiSpecModal: React.FC<ApiSpecModalProps> = ({
   const [gqlError, setGqlError] = React.useState<string | null>(null);
 
   const [copied, setCopied] = React.useState<boolean>(false);
+
+  React.useEffect(() => {
+    if (isOpen && curlExample) {
+      setCurlInput(curlExample);
+      setActiveTab('curl');
+    }
+  }, [isOpen, curlExample]);
 
   // Re-run OpenAPI
   React.useEffect(() => {
