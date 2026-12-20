@@ -1,0 +1,81 @@
+/* Connect the existing Tailwind theme to Lolisoft's local variable fonts. */
+:root {
+  --font-sans: var(--ls-body);
+  --color-indigo-50: var(--ls-tint);
+  --color-indigo-100: #dce9ff;
+  --color-indigo-200: #b7d1fc;
+  --color-indigo-300: #91beff;
+  --color-indigo-400: #78acff;
+  --color-indigo-500: #2b71df;
+  --color-indigo-600: var(--ls-blue);
+  --color-indigo-700: var(--ls-blue-hover);
+  --color-indigo-800: #153f8a;
+  --color-indigo-900: #173461;
+  --color-indigo-950: #11254a;
+  --radius-md: var(--ls-radius);
+  --radius-lg: var(--ls-radius);
+  --radius-xl: var(--ls-card);
+}
+:root:not(.dark) {
+  --color-zinc-50: #f7f9fc;
+  --color-zinc-100: var(--ls-soft);
+  --color-zinc-200: var(--ls-line);
+  --color-zinc-300: #cdd8e7;
+  --color-zinc-500: var(--ls-muted);
+  --color-zinc-600: #475b75;
+  --color-zinc-700: #314769;
+  --color-zinc-800: #203857;
+  --color-zinc-900: var(--ls-ink);
+}
+/* Base typography must never change editor metrics or code samples. */
+.font-mono { font-family: var(--font-mono); }
+
+.studio-name {
+  font: 800 clamp(1rem, 1.55vw, 1.4rem)/1.15 var(--ls-heading);
+  letter-spacing: -.05em;
+}
+.studio-name > span[title] { letter-spacing: normal; }
+.studio-app > header nav > div > button {
+  font-size: .86rem;
+  font-weight: 570;
+  padding-inline: 8px;
+  white-space: nowrap;
+}
+.studio-app > header nav > div > button,
+.studio-actions :is(a, button) { min-height: 36px; }
+.workspace-heading h2 {
+  font: 770 clamp(1.6rem, 2.45vw, 2.3rem)/1.16 var(--ls-heading);
+  letter-spacing: -.043em;
+}
+.workspace-heading p {
+  margin-top: 6px;
+  font-size: .94rem;
+  letter-spacing: -.012em;
+}
+.studio-workspace > section:first-of-type > div > button {
+  min-height: 36px;
+  font-size: .81rem;
+  font-weight: 590;
+}
+.converter-title, #input-panel-title, #output-panel-title {
+  font: 770 1rem/1.24 var(--ls-heading);
+  letter-spacing: -.025em;
+}
+.studio-workspace [role="region"] h3 {
+  font-size: 1.15rem;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+@media (max-width: 520px) {
+  .studio-actions { justify-content: space-between; width: 100%; }
+  .studio-workspace > section:first-of-type > div > button { padding-inline: 9px; }
+}
+
+/* Wrap the secondary editor actions before the format picker gets squeezed. */
+[aria-labelledby="input-panel-title"] > div:first-child > div:first-child {
+  flex: 1 1 22rem;
+}
+[aria-labelledby="input-panel-title"] > div:first-child > div:last-child {
+  flex-wrap: wrap;
+}
+#input-panel-title + select { min-height: 34px; }

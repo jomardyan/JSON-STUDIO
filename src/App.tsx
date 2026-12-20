@@ -1428,7 +1428,7 @@ export default function App() {
           <div className="flex flex-wrap items-center gap-1.5">
             <button
               onClick={() => handleFormat('format')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-zinc-100 dark:text-zinc-900 font-semibold text-xs transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs transition-colors cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5" />
               {t.formatJson}
@@ -1943,22 +1943,22 @@ export default function App() {
         {/* Universal Cross-Format Converter Bar */}
         <section
           aria-label="Universal format converter"
-          className="bg-zinc-900 text-white dark:bg-zinc-800/90 rounded-xl p-3 sm:px-4 shadow-sm flex flex-wrap items-center justify-between gap-3 border border-zinc-800 dark:border-zinc-700/80"
+          className="studio-converter bg-white text-zinc-900 dark:text-white dark:bg-zinc-800/90 rounded-xl p-3 sm:px-4 flex flex-wrap items-center justify-between gap-3 border border-zinc-200 dark:border-zinc-700/80"
         >
           <div className="flex items-center gap-2">
-            <Layers className="w-4 h-4 text-indigo-400 shrink-0" />
+            <Layers className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
             <div>
-              <span className="block text-xs font-semibold tracking-wide text-zinc-100">
+              <span className="block converter-title">
                 {t.universalConverter}
               </span>
-              <span className="block text-[10px] text-zinc-400 mt-0.5">Choose formats, then convert locally</span>
+              <span className="block text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Choose formats, then convert locally</span>
             </div>
           </div>
 
-          <div className="flex w-full sm:w-auto items-center gap-2 text-xs">
+          <div className="flex flex-wrap w-full lg:w-auto items-center gap-2 text-xs">
             {/* Source Format */}
-            <div className="flex min-w-0 flex-1 sm:flex-none items-center gap-1.5 bg-zinc-800 dark:bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5">
-              <span className="text-zinc-400 font-mono text-[11px]">{t.from}:</span>
+            <div className="flex min-h-10 min-w-0 flex-1 lg:flex-none max-[520px]:flex-col sm:items-center gap-1.5 bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-lg px-2.5 py-1.5">
+              <span className="text-zinc-500 dark:text-zinc-400 font-mono text-[11px]">{t.from}:</span>
               <select
                 aria-label="Source format"
                 value={inputFormat}
@@ -1968,21 +1968,21 @@ export default function App() {
                   validateInputByFormat(inputText, newFmt);
                   setAutoDetectFormat(false);
                 }}
-                className="min-w-0 w-full sm:w-44 bg-transparent text-white font-mono text-xs font-medium cursor-pointer focus:outline-none"
+                className="min-w-0 w-full lg:w-44 bg-transparent text-zinc-900 dark:text-white font-mono text-xs font-medium cursor-pointer focus:outline-none"
               >
                 {READABLE_FORMATS.map((format) => (
-                  <option key={format.id} value={format.id} className="bg-zinc-800 text-white">
+                  <option key={format.id} value={format.id} className="bg-white text-zinc-900 dark:bg-zinc-800 dark:text-white">
                     {format.name}
                   </option>
                 ))}
               </select>
             </div>
 
-            <ArrowRight className="hidden sm:block w-3.5 h-3.5 text-indigo-400 shrink-0" />
+            <ArrowRight className="hidden sm:block w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
 
             {/* Target Format */}
-            <div className="flex min-w-0 flex-1 sm:flex-none items-center gap-1.5 bg-zinc-800 dark:bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5">
-              <span className="text-zinc-400 font-mono text-[11px]">{t.to}:</span>
+            <div className="flex min-h-10 min-w-0 flex-1 lg:flex-none max-[520px]:flex-col sm:items-center gap-1.5 bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-lg px-2.5 py-1.5">
+              <span className="text-zinc-500 dark:text-zinc-400 font-mono text-[11px]">{t.to}:</span>
               <select
                 aria-label="Target format"
                 value={targetOutputFormat}
@@ -1991,10 +1991,10 @@ export default function App() {
                   setTargetOutputFormat(newFmt);
 
                 }}
-                className="min-w-0 w-full sm:w-48 bg-transparent text-white font-mono text-xs font-semibold cursor-pointer focus:outline-none"
+                className="min-w-0 w-full lg:w-48 bg-transparent text-zinc-900 dark:text-white font-mono text-xs font-semibold cursor-pointer focus:outline-none"
               >
                 {WRITABLE_FORMATS.map((format) => (
-                  <option key={format.id} value={format.id} className="bg-zinc-800 text-white">
+                  <option key={format.id} value={format.id} className="bg-white text-zinc-900 dark:bg-zinc-800 dark:text-white">
                     {format.name}
                   </option>
                 ))}
@@ -2005,7 +2005,7 @@ export default function App() {
             <button
               onClick={() => runCrossConversion(inputFormat, targetOutputFormat)}
               disabled={!inputText.trim()}
-              className="inline-flex shrink-0 items-center justify-center gap-1.5 px-3 py-2 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-semibold rounded-lg text-xs transition-colors cursor-pointer shadow-xs"
+              className="inline-flex max-[520px]:w-full min-h-10 shrink-0 items-center justify-center gap-1.5 px-3 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 active:bg-indigo-700 text-white font-semibold rounded-lg text-xs transition-colors cursor-pointer shadow-xs"
             >
               <Zap className="w-3.5 h-3.5 fill-current" />
               <span>Convert</span>

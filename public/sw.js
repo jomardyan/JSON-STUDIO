@@ -1,8 +1,9 @@
-const CACHE_NAME = 'json-studio-v2.7.0';
+const CACHE_NAME = 'json-studio-v2.7.0-lolisoft';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
+  '/lolisoft/base.css',
   '/icon.svg',
   '/robots.txt',
   '/sitemap.xml',

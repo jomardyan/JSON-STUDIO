@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./lolisoft.css";
 
 @variant dark (&:where(.dark, .dark *));
 
