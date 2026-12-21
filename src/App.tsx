@@ -271,16 +271,10 @@ export default function App() {
   const [deferredPrompt, setDeferredPrompt] = React.useState<any>(null);
   const [showInstallButton, setShowInstallButton] = React.useState<boolean>(false);
 
-  // Privacy Banner State
-  const [showPrivacyBanner, setShowPrivacyBanner] = React.useState<boolean>(
-    () => {
-      try {
-        return localStorage.getItem('privacyConsent') !== 'true';
-      } catch {
-        return true;
-      }
-    }
-  );
+  // The consent panel follows the same locale as the editor.
+  React.useEffect(() => {
+    document.documentElement.lang = currentLanguage;
+  }, [currentLanguage]);
 
   React.useEffect(() => {
     const handler = (e: Event) => {
@@ -300,15 +294,6 @@ export default function App() {
       setShowInstallButton(false);
     }
     setDeferredPrompt(null);
-  };
-
-  const handlePrivacyAccept = () => {
-    try {
-      localStorage.setItem('privacyConsent', 'true');
-    } catch {
-      // The acknowledgement remains valid for this session if storage is unavailable.
-    }
-    setShowPrivacyBanner(false);
   };
 
   // Cross conversion executor
@@ -2402,6 +2387,10 @@ export default function App() {
       {/* SEO Footer Section */}
       <footer className="mt-4 sm:mt-6 border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/80 py-4 sm:py-5 px-4 sm:px-8 text-zinc-600 dark:text-zinc-400 text-xs font-sans">
         <div className="max-w-7xl mx-auto space-y-5 sm:space-y-8">
+          <section aria-labelledby="privacy-title" className="max-w-3xl leading-relaxed">
+            <h2 id="privacy-title" className="mb-1 text-sm font-semibold">{t.privacyTitle}</h2>
+            <p>{t.privacyText}</p>
+          </section>
           <details className="group">
             <summary className="cursor-pointer py-2 text-xs font-medium text-zinc-600 dark:text-zinc-300">About JSON Studio, supported formats, and help</summary>
             <div className="space-y-5 sm:space-y-8 pt-4">
@@ -2814,30 +2803,6 @@ export default function App() {
         onClose={() => setIsMatrixModalOpen(false)}
         onSelectConversion={(from, to) => runCrossConversion(from as any, to as any)}
       />
-
-      {/* EU Compliant Privacy Banner */}
-      {showPrivacyBanner && (
-        <aside
-          aria-label="Privacy notice"
-          className="fixed bottom-3 left-3 right-3 sm:left-1/2 sm:right-auto sm:w-[min(680px,calc(100vw-2rem))] sm:-translate-x-1/2 z-[100] bg-white/95 dark:bg-zinc-900/95 text-zinc-900 dark:text-zinc-100 px-4 py-3.5 shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in slide-in-from-bottom-4 duration-300 border border-zinc-200 dark:border-zinc-700 rounded-2xl backdrop-blur-xl"
-        >
-          <div className="flex items-start gap-3 min-w-0">
-            <ShieldCheck className="w-5 h-5 text-indigo-400 dark:text-indigo-600 shrink-0 mt-0.5" />
-            <div className="text-sm min-w-0">
-              <p className="font-semibold mb-0.5">{t.privacyTitle}</p>
-              <p className="text-zinc-600 dark:text-zinc-400 text-xs leading-relaxed">
-                {t.privacyText}
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={handlePrivacyAccept}
-            className="shrink-0 self-end sm:self-center px-4 py-2 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white rounded-lg text-xs font-semibold transition-colors cursor-pointer"
-          >
-            {t.privacyAccept}
-          </button>
-        </aside>
-      )}
     </div>
   );
 }

@@ -5,7 +5,7 @@ JSON Studio Pro (https://studio.lolisoft.eu) is a professional developer applica
 - Canonical URL: https://studio.lolisoft.eu
 - Source code: https://github.com/jomardyan/JSON-STUDIO (MIT License)
 - Pricing: Free — no account, no sign-up, no usage quota
-- Privacy: 100% client-side; no payload ever leaves the browser
+- Privacy: formatting and conversion run locally. Page measurement excludes all payloads.
 
 ## Features Overview
 
@@ -51,7 +51,7 @@ JSON Studio Pro (https://studio.lolisoft.eu) is a professional developer applica
    - Operates strictly in the browser's client-side JavaScript runtime; heavy conversions run in a
      Web Worker so the editor stays responsive.
    - PWA support with service worker offline caching.
-   - No analytics on payload contents, no server uploads, no third-party data sharing.
+   - Google Analytics 4 counts page views without cookies until a choice is made. Allow analytics cookies or stop measurement from Cookie settings. Editor contents and files are excluded.
 
 6. **Keyboard Shortcuts**:
    - `Ctrl/Cmd + K` or `Ctrl/Cmd + P` — Spotlight command palette across every tool and sample.

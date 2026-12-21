@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
-  const privacyButton = page.getByRole('button', { name: 'I Understand' });
-  if (await privacyButton.isVisible()) await privacyButton.click();
+  await expect(page.getByRole('heading', { name: 'Privacy and analytics' })).toBeVisible();
+  await expect(page.locator('iframe[title="Google Analytics"]')).toHaveCount(0);
 });
 
 test('keeps the workspace bounded and avoids horizontal overflow', async ({ page }) => {

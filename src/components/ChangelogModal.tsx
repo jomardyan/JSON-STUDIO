@@ -233,7 +233,7 @@ export const ChangelogModal: React.FC<ChangelogModalProps> = ({
         <div className="px-5 py-3 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50 flex items-center justify-between text-xs text-zinc-500">
           <div className="flex items-center gap-1.5 text-zinc-400">
             <ShieldCheck className="w-4 h-4 text-emerald-500" />
-            <span>100% Client-Side Privacy Guaranteed</span>
+            <span>Documents processed in your browser</span>
           </div>
 
           <button

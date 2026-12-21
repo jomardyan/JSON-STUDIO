@@ -40,7 +40,7 @@ JSON Studio Pro is a secure, sub-millisecond web application for formatting, rep
 - **.env / Properties**: JSON <-> Key-Value properties
 
 ## Key Guarantees & Features
-- **100% Client-Side Privacy**: Zero server uploads, zero tracking, works fully offline (PWA enabled).
+- **Local processing**: Documents stay in the browser. Google Analytics 4 counts page views without cookies before a choice. Cookie settings allow cookies or stop measurement.
 - **Auto-Repair Engine**: Fixes missing quotes, trailing commas, single quotes, comments, and Python booleans.
 - **Multilingual UI**: English, Polish (Polski), German (Deutsch), Spanish (Español), French (Français).
 - **Keyboard-First**: Command palette (Ctrl+K) over 45+ tools, formatters, converters and samples.

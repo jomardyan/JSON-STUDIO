@@ -83,10 +83,9 @@ export interface TranslationDictionary {
   noHistoryItems: string;
   restore: string;
 
-  // Privacy Banner
+  // Privacy notice
   privacyTitle: string;
   privacyText: string;
-  privacyAccept: string;
 
   // Changelog
   changelog: string;
@@ -228,9 +227,8 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     noHistoryItems: 'No conversion history found',
     restore: 'Restore',
 
-    privacyTitle: 'We respect your privacy (100% Client-Side)',
-    privacyText: 'JSON Studio runs entirely in your browser. We do not use tracking cookies, analytics, or upload your data to any server. LocalStorage is used strictly to save your settings and history locally on your device.',
-    privacyAccept: 'I Understand',
+    privacyTitle: 'Privacy and analytics',
+    privacyText: 'Formatting and conversion run locally. This browser can store settings and history. Google Analytics 4 counts page views without cookies until you choose. Cookie settings let you allow analytics cookies or stop measurement at any time. Editor contents, files and URLs you enter are excluded.',
 
     changelog: 'Changelog',
     changelogTitle: 'Changelog & Release Notes',
@@ -247,7 +245,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     generateSqlScript: 'Generate SQL Script',
     parseSqlToJson: 'Parse SQL to JSON',
 
-    privacyGuaranteed: '100% Private Client-Side',
+    privacyGuaranteed: 'Local processing',
     fastConversion: 'Sub-Millisecond Speed',
     coreFormats: 'Core Formats',
     codeWeb: 'Code & Web',
@@ -255,13 +253,13 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     keyFeatures: 'Key Features',
     faqTitle: 'Frequently Asked Questions & Developer Tools (FAQ)',
     faq1Q: 'Is my JSON data safe when using studio.lolisoft.eu?',
-    faq1A: 'Yes, 100%. All parsing, formatting, repair, validation, and multi-format conversions are processed strictly client-side inside your browser. No data or text is ever sent to any remote server.',
+    faq1A: 'Formatting, repair, validation and conversion run in this browser. Google Analytics does not receive your documents or editor contents. Fetching a URL contacts the address you enter.',
     faq2Q: 'How does JSON Auto-Repair fix broken syntax?',
     faq2A: 'Auto-Repair wraps unquoted object keys, replaces single quotes with double quotes, strips trailing commas, removes C/C++ style comments, and converts Python booleans (True, False, None) to valid JSON.',
     faq3Q: 'Which developer tools and format converters are included?',
     faq3A: 'JSON Studio Pro includes SQL Studio (DDL & Batch INSERTs), JSON Side-by-Side Diff, PII Masking, jq Query Playground, RFC 6902 Patch, OpenAPI & cURL spec generator, JWT Inspector, ER Graph, and Multi-Lang Code Models (TypeScript, Python, Go, Rust, C#, Swift, Dart).',
     openSource: 'Open Source',
-    clientSidePrivacy: '100% Client-Side Privacy',
+    clientSidePrivacy: 'Local processing',
     home: 'Home',
     allRightsReserved: 'All rights reserved. Free Client-Side Web Application.',
 
@@ -366,9 +364,8 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     noHistoryItems: 'Brak historii konwersji',
     restore: 'Przywróć',
 
-    privacyTitle: 'Szanujemy Twoją prywatność (100% lokalnie w przeglądarce)',
-    privacyText: 'JSON Studio działa w 100% w Twojej przeglądarce. Nie używamy śledzących plików cookie ani analityki, a Twoje dane nigdy nie są wysyłane na żaden serwer. Pamięć lokalna (LocalStorage) służy wyłącznie do zapisywania preferencji i historii.',
-    privacyAccept: 'Rozumiem',
+    privacyTitle: 'Prywatność i analityka',
+    privacyText: 'Formatowanie i konwersja działają lokalnie. Przeglądarka może zapisać ustawienia i historię. Google Analytics 4 liczy odsłony bez plików cookie do czasu Twojej decyzji. W ustawieniach cookie możesz zezwolić na analityczne pliki cookie lub zatrzymać pomiar. Analityka pomija treść edytora, pliki i wpisane adresy URL.',
 
     changelog: 'Lista Zmian',
     changelogTitle: 'Dziennik Zmian i Aktualizacji',
@@ -385,7 +382,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     generateSqlScript: 'Generuj Skrypt SQL',
     parseSqlToJson: 'Konwertuj SQL na JSON',
 
-    privacyGuaranteed: '100% Prywatności Lokalnie',
+    privacyGuaranteed: 'Przetwarzanie lokalne',
     fastConversion: 'Szybkość podmilisekundowa',
     coreFormats: 'Główne Formaty',
     codeWeb: 'Kod i Sieć',
@@ -393,13 +390,13 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     keyFeatures: 'Kluczowe Funkcje',
     faqTitle: 'Często Zadawane Pytania i Narzędzia (FAQ)',
     faq1Q: 'Czy moje dane JSON są bezpieczne i prywatne na studio.lolisoft.eu?',
-    faq1A: 'Tak, w 100%. Całe przetwarzanie, formatowanie, naprawa, walidacja i konwersje formatów odbywają się wyłącznie w Twojej przeglądarce za pomocą JavaScript. Żadne dane nie są wysyłane do serwerów zewnętrznych.',
+    faq1A: 'Formatowanie, naprawa, walidacja i konwersja odbywają się w przeglądarce. Google Analytics nie otrzymuje dokumentów ani treści edytora. Pobieranie danych z adresu URL łączy się z podanym serwerem.',
     faq2Q: 'Jak działa automatyczna naprawa składni JSON?',
     faq2A: 'Auto-Repair dodaje brakujące cudzysłowy wokół kluczy, zamienia pojedyncze cudzysłowy na podwójne, usuwa zbędne przecinki i komentarze C/C++ oraz normalizuje wartości logiczne Pythona (True, False, None).',
     faq3Q: 'Jakie narzędzia programistyczne i konwertery są dołączone?',
     faq3A: 'JSON Studio Pro zawiera SQL Studio (DDL i INSERTy), Porównywarkę JSON Diff, Maskowanie PII, Playground jq, JSON Patch RFC 6902, Generator OpenAPI & cURL, Inspektor JWT, Wykres ER oraz Modele Kodu (TypeScript, Python, Go, Rust, C#, Swift, Dart).',
     openSource: 'Otwarty Kod (Open Source)',
-    clientSidePrivacy: '100% Prywatności w Przeglądarce',
+    clientSidePrivacy: 'Przetwarzanie lokalne',
     home: 'Strona Główna',
     allRightsReserved: 'Wszelkie prawa zastrzeżone. Darmowa Aplikacja Internetowa.',
 
@@ -504,9 +501,8 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     noHistoryItems: 'Kein Verlauf gefunden',
     restore: 'Wiederherstellen',
 
-    privacyTitle: 'Datenschutzgarantie (100% Lokal)',
-    privacyText: 'JSON Studio läuft komplett in Ihrem Browser. Es werden keine Tracking-Cookies oder Analysen verwendet und keine Daten an Server übertragen.',
-    privacyAccept: 'Verstanden',
+    privacyTitle: 'Datenschutz und Analyse',
+    privacyText: 'Formatierung und Konvertierung laufen lokal. Der Browser kann Einstellungen und Verlauf speichern. Google Analytics 4 zählt Seitenaufrufe bis zu Ihrer Entscheidung ohne Cookies. In den Cookie-Einstellungen können Sie Analyse-Cookies zulassen oder die Messung jederzeit stoppen. Editorinhalte, Dateien und eingegebene URLs sind ausgeschlossen.',
 
     changelog: 'Änderungsprotokoll',
     changelogTitle: 'Änderungsprotokoll & Versionshinweise',
@@ -523,7 +519,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     generateSqlScript: 'SQL-Skript generieren',
     parseSqlToJson: 'SQL zu JSON parsen',
 
-    privacyGuaranteed: '100% Privatsphäre im Browser',
+    privacyGuaranteed: 'Lokale Verarbeitung',
     fastConversion: 'Höchste Geschwindigkeit',
     coreFormats: 'Kernformate',
     codeWeb: 'Code & Web',
@@ -531,13 +527,13 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     keyFeatures: 'Hauptfunktionen',
     faqTitle: 'Häufig gestellte Fragen & Entwickler-Werkzeuge (FAQ)',
     faq1Q: 'Sind meine JSON-Daten bei studio.lolisoft.eu sicher?',
-    faq1A: 'Ja, zu 100%. Alle Verarbeitungen, Formatierungen, Reparaturen und Konvertierungen finden lokal in Ihrem Browser statt. Es werden keine Daten an Server übertragen.',
+    faq1A: 'Formatierung, Reparatur, Prüfung und Konvertierung laufen in diesem Browser. Google Analytics erhält weder Dokumente noch Editorinhalte. Beim Abruf einer URL wird die angegebene Adresse aufgerufen.',
     faq2Q: 'Wie funktioniert die automatische JSON-Reparatur?',
     faq2A: 'Die Auto-Reparatur korrigiert fehlende Anführungszeichen um Schlüssel, ersetzt einfache Anführungszeichen, entfernt überflüssige Kommas und C-Kommentare und konvertiert Python-Booleans (True, False, None).',
     faq3Q: 'Welche Entwicklerwerkzeuge und Konverter sind enthalten?',
     faq3A: 'JSON Studio Pro enthält SQL Studio (DDL & INSERTs), JSON-Diff-Vergleich, PII-Maskierung, jq Query Playground, RFC 6902 Patch, OpenAPI & cURL Spec Generator, JWT Inspector, ER-Graph und Code-Generatoren.',
     openSource: 'Open Source',
-    clientSidePrivacy: '100% Lokaler Datenschutz',
+    clientSidePrivacy: 'Lokale Verarbeitung',
     home: 'Startseite',
     allRightsReserved: 'Alle Rechte vorbehalten. Kostenlose Webanwendung.',
 
@@ -642,9 +638,8 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     noHistoryItems: 'Historial vacío',
     restore: 'Restaurar',
 
-    privacyTitle: 'Respetamos tu privacidad (100% Local)',
-    privacyText: 'JSON Studio se ejecuta totalmente en tu navegador. Sin cookies de rastreo ni envíos a servidores.',
-    privacyAccept: 'Entendido',
+    privacyTitle: 'Privacidad y analítica',
+    privacyText: 'El formato y la conversión se realizan localmente. El navegador puede guardar ajustes e historial. Google Analytics 4 cuenta las visitas sin cookies hasta que decidas. Puedes permitir cookies de análisis o detener la medición en cualquier momento en los ajustes de cookies. Se excluyen el contenido del editor, los archivos y las URL que escribas.',
 
     changelog: 'Historial de Cambios',
     changelogTitle: 'Notas de la Versión y Cambios',
@@ -661,7 +656,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     generateSqlScript: 'Generar Script SQL',
     parseSqlToJson: 'Convertir SQL a JSON',
 
-    privacyGuaranteed: '100% Privado en tu navegador',
+    privacyGuaranteed: 'Procesamiento local',
     fastConversion: 'Velocidad ultra rápida',
     coreFormats: 'Formatos Principales',
     codeWeb: 'Código y Web',
@@ -669,13 +664,13 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     keyFeatures: 'Funciones Clave',
     faqTitle: 'Preguntas Frecuentes y Herramientas para Desarrolladores (FAQ)',
     faq1Q: '¿Mis datos JSON están seguros al usar studio.lolisoft.eu?',
-    faq1A: 'Sí, al 100%. Todo el procesamiento, formateo, reparación, validación y conversión se realiza estrictamente en tu navegador. Ningún dato se envía a un servidor remoto.',
+    faq1A: 'El formato, la reparación, la validación y la conversión se realizan en tu navegador. Google Analytics no recibe documentos ni el contenido del editor. Al obtener datos de una URL se contacta con la dirección indicada.',
     faq2Q: '¿Cómo funciona la Auto-Reparación de JSON?',
     faq2A: 'Auto-Reparar añade comillas faltantes a las claves, reemplaza comillas simples por dobles, elimina comas sobrantes y comentarios C/C++, y normaliza booleanos de Python (True, False, None).',
     faq3Q: '¿Qué herramientas para desarrolladores y convertidores se incluyen?',
     faq3A: 'JSON Studio Pro incluye SQL Studio (DDL e INSERTs), Comparador JSON Diff, Enmascaramiento PII, Playground jq, JSON Patch RFC 6902, Generador OpenAPI y cURL, Inspector JWT, Gráfico ER y Modelos de Código.',
     openSource: 'Código Abierto (Open Source)',
-    clientSidePrivacy: '100% Privacidad en el Navegador',
+    clientSidePrivacy: 'Procesamiento local',
     home: 'Inicio',
     allRightsReserved: 'Todos los derechos reservados. Aplicación web gratuita.',
 
@@ -780,9 +775,8 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     noHistoryItems: 'Aucun historique',
     restore: 'Restaurer',
 
-    privacyTitle: 'Vie privée garantie (100% Local)',
-    privacyText: 'JSON Studio s\'exécute entièrement dans votre navigateur. Aucune donnée envoyée au serveur.',
-    privacyAccept: 'J\'ai compris',
+    privacyTitle: 'Confidentialité et mesure d’audience',
+    privacyText: 'Le formatage et la conversion se font localement. Le navigateur peut enregistrer les préférences et l’historique. Google Analytics 4 compte les vues sans cookies avant votre choix. Vous pouvez autoriser les cookies de mesure ou arrêter la mesure à tout moment dans les paramètres des cookies. Les contenus de l’éditeur, les fichiers et les URL saisis sont exclus.',
 
     changelog: 'Notes de Version',
     changelogTitle: 'Journal des Modifications',
@@ -799,7 +793,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     generateSqlScript: 'Générer Script SQL',
     parseSqlToJson: 'Convertir SQL en JSON',
 
-    privacyGuaranteed: '100% Privé localement',
+    privacyGuaranteed: 'Traitement local',
     fastConversion: 'Vitesse instantanée',
     coreFormats: 'Formats Principaux',
     codeWeb: 'Code & Web',
@@ -807,13 +801,13 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     keyFeatures: 'Fonctionnalités Clés',
     faqTitle: 'Foire Aux Questions & Outils Développeur (FAQ)',
     faq1Q: 'Mes données JSON sont-elles sécurisées sur studio.lolisoft.eu ?',
-    faq1A: 'Oui, à 100%. Tout le traitement, le formatage, la réparation, la validation et les conversions sont exécutés localement dans votre navigateur. Aucune donnée n\'est envoyée à un serveur externe.',
+    faq1A: 'Le formatage, la réparation, la validation et la conversion se font dans votre navigateur. Google Analytics ne reçoit ni vos documents ni le contenu de l’éditeur. L’import par URL contacte l’adresse indiquée.',
     faq2Q: 'Comment fonctionne l\'auto-réparation de syntaxe JSON ?',
     faq2A: 'L\'auto-réparation entoure les clés non citées de guillemets, remplace les guillemets simples, supprime les virgules superflues et les commentaires C/C++, et convertit les booléens Python (True, False, None).',
     faq3Q: 'Quels outils développeur et convertisseurs sont inclus ?',
     faq3A: 'JSON Studio Pro inclut SQL Studio (DDL & INSERTs), Comparateur JSON Diff, Masquage PII, Playground jq, JSON Patch RFC 6902, Générateur OpenAPI & cURL, Inspecteur JWT, Graphe ER et Modèles de Code.',
     openSource: 'Open Source',
-    clientSidePrivacy: '100% Confidentialité Locale',
+    clientSidePrivacy: 'Traitement local',
     home: 'Accueil',
     allRightsReserved: 'Tous droits réservés. Application web gratuite.',
 

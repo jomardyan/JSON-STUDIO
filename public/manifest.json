@@ -2,7 +2,7 @@
   "id": "/",
   "name": "JSON Studio Pro — Universal Data Converter & Developer Studio",
   "short_name": "JSON Studio",
-  "description": "Free, 100% private client-side JSON formatter, validator, auto-repair tool and universal converter for CSV, XML, YAML, TOML, SQL, TypeScript and more. Works fully offline.",
+  "description": "Free client-side JSON formatter, validator, auto-repair tool and universal converter for CSV, XML, YAML, TOML, SQL, TypeScript and more. Works fully offline.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

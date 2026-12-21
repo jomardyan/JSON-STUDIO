@@ -42,6 +42,9 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
+  // Never serve the offline editor inside the optional analytics frame.
+  if (url.pathname.startsWith('/ga4/')) return;
+
   // Handle SPA navigation requests
   if (event.request.mode === 'navigate') {
     event.respondWith(
